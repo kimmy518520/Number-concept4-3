@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>數位科技概論 (數概) 極速通關學習平台 | CompSci Master</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Glow Effects -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
+  <!-- Site Navigation Header -->
+  <header class="site-header">
+    <div class="brand-wrapper" onclick="switchTab('dashboard')">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-title">數概極速通關</div>
+        <span class="brand-subtitle">數位科技概論 (上) 全單元學習與測驗系統</span>
+      </div>
+    </div>
+
+    <nav>
+      <ul class="nav-links">
+        <li><button class="nav-btn active" id="nav-dashboard" onclick="switchTab('dashboard')">📊 <span>總覽</span></button></li>
+        <li><button class="nav-btn" id="nav-notes" onclick="switchTab('notes')">📖 <span>速讀筆記</span></button></li>
+        <li><button class="nav-btn" id="nav-labs" onclick="switchTab('labs')">🧪 <span>互動實驗室</span></button></li>
+        <li><button class="nav-btn" id="nav-flashcards" onclick="switchTab('flashcards')">🃏 <span>翻翻卡</span></button></li>
+        <li><button class="nav-btn" id="nav-quiz" onclick="switchTab('quiz')">📝 <span>題庫測驗</span></button></li>
+        <li>
+          <button class="nav-btn" id="nav-mistakes" onclick="switchTab('mistakes')">
+            📕 <span>錯題本</span><span class="badge-count" id="mistakes-count-badge">0</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button class="action-icon-btn" onclick="openSearchModal()" title="快速搜尋關鍵字 (Ctrl+K)">🔍</button>
+      <button class="action-icon-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="切換日夜模式">🌓</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-wrapper">
+
+    <!-- ==========================================
+         TAB 1: DASHBOARD
+         ========================================== -->
+    <section id="tab-dashboard" class="tab-content active">
+      <div class="hero-banner">
+        <div class="hero-badge">🚀 快速複習 & 考前衝刺首選</div>
+        <h1 class="hero-title">高效率掌握數位科技概論核心考點</h1>
+        <p class="hero-desc">
+          完整涵蓋第 3 章硬體架構、第 4 章軟體與網路、第 5 章運作與AI、第 6 章應用多媒體。結合 103 道全真測驗與習作題庫、6 大動態可視化實驗室、50 張考點閃卡與詳盡精解，助你最短時間考出最高分！
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="startQuickStudy()">⚡ 考前 5 分鐘極速重點</button>
+          <button class="btn btn-secondary" onclick="startTimedExam(25)">🎯 全真模擬考 (25題計時)</button>
+          <button class="btn btn-secondary" onclick="switchTab('flashcards')">🃏 隨身考點閃卡</button>
+          <button class="btn btn-secondary" onclick="switchTab('labs')">🧪 進入互動實驗室</button>
+        </div>
+      </div>
+
+      <!-- Promo Video Launch Button -->
+      <div class="promo-video-card">
+        <div class="promo-video-header">
+          <div class="promo-video-title-group">
+            <span class="promo-video-badge">🎬 網站導覽</span>
+            <div>
+              <h2 class="promo-video-title">數概極速通關 30 秒介紹影片</h2>
+              <p class="promo-video-hint">點擊右側按鍵，以全螢幕模式播放網站說明影片</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary promo-video-btn" onclick="openVideoModal()">
+            <span>▶</span>
+            <span>全螢幕播放影片</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">學習完成度</span>
+            <div class="stat-icon" style="background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan);">📈</div>
+          </div>
+          <div class="stat-value" id="stat-progress-val">0%</div>
+          <div class="stat-sub" id="stat-progress-sub">以答題與閃卡掌握度計算</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">題庫練習題數</span>
+            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.15); color: var(--accent-indigo);">📝</div>
+          </div>
+          <div class="stat-value" id="stat-answered-val">0 / 103</div>
+          <div class="stat-sub">包含隨堂卷63題+習作本40題</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">測驗正確率</span>
+            <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">🎯</div>
+          </div>
+          <div class="stat-value" id="stat-accuracy-val">--%</div>
+          <div class="stat-sub" id="stat-accuracy-sub">尚未完成足夠測驗</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-title">待複習錯題</span>
+            <div class="stat-icon" style="background: rgba(244, 63, 94, 0.15); color: var(--accent-rose);">📕</div>
+          </div>
+          <div class="stat-value" id="stat-mistakes-val">0</div>
+          <div class="stat-sub">錯題自動收錄，可一鍵重練</div>
+        </div>
+      </div>
+
+      <!-- Chapter Modules Overview -->
+      <div class="section-heading">
+        <h2 class="section-title">📚 核心單元結構導航</h2>
+        <span style="font-size: 0.85rem; color: var(--text-secondary);">4 大章節系統化學習</span>
+      </div>
+
+      <div class="chapter-cards-grid">
+        <!-- Ch 3 -->
+        <div class="chapter-card">
+          <div class="chapter-card-top">
+            <span class="chapter-tag tag-cyan">第 3 章 · 硬體架構</span>
+            <h3 class="chapter-card-title">系統平台的組成架構－硬體</h3>
+            <p class="chapter-card-desc">
+              馮紐曼五大單元、CPU機器週期 (Fetch-Decode-Execute-Store)、暫存器職責、SRAM vs DRAM、記憶階層、SSD vs HDD、I/O介面與連接埠。
+            </p>
+            <div class="chapter-meta-pills">
+              <span class="meta-pill">五大單元</span>
+              <span class="meta-pill">SRAM/DRAM</span>
+              <span class="meta-pill">SSD/HDD</span>
+              <span class="meta-pill">MIPS</span>
+              <span class="meta-pill">35 題庫</span>
+            </div>
+          </div>
+          <div class="chapter-card-footer">
+            <button class="btn btn-secondary btn-sm" onclick="goToChapterNotes('ch3')">速讀筆記 ➔</button>
+            <button class="btn btn-primary btn-sm" onclick="filterQuizChapter(3)">單元刷題</button>
+          </div>
+        </div>
+
+        <!-- Ch 4 -->
+        <div class="chapter-card">
+          <div class="chapter-card-top">
+            <span class="chapter-tag tag-indigo">第 4 章 · 軟體網路</span>
+            <h3 class="chapter-card-title">系統平台的組成架構－軟體與網路</h3>
+            <p class="chapter-card-desc">
+              系統軟體 vs 應用軟體 (套裝軟體 vs 專案開發軟體)、作業系統分類 (單人/多人/單工/多工)、開放原始碼與授權、網路範圍 (LAN/WAN)、雲端三層服務 (IaaS/PaaS/SaaS)。
+            </p>
+            <div class="chapter-meta-pills">
+              <span class="meta-pill">OS分類</span>
+              <span class="meta-pill">Linux開源</span>
+              <span class="meta-pill">LAN/WAN</span>
+              <span class="meta-pill">IaaS/PaaS/SaaS</span>
+              <span class="meta-pill">35 題庫</span>
+            </div>
+          </div>
+          <div class="chapter-card-footer">
+            <button class="btn btn-secondary btn-sm" onclick="goToChapterNotes('ch4')">速讀筆記 ➔</button>
+            <button class="btn btn-primary btn-sm" onclick="filterQuizChapter(4)">單元刷題</button>
+          </div>
+        </div>
+
+        <!-- Ch 5 -->
+        <div class="chapter-card">
+          <div class="chapter-card-top">
+            <span class="chapter-tag tag-purple">第 5 章 · 運作與AI</span>
+            <h3 class="chapter-card-title">系統平台的運作與未來發展</h3>
+            <p class="chapter-card-desc">
+              輸入-處理-輸出流程、作業系統五大管理職責、行程五大狀態 (New-Ready-Running-Waiting-Terminated)、排程演算法 (FCFS/SJF/RR)、工作管理員與 AI 人工智慧 (AI/ML/DL)。
+            </p>
+            <div class="chapter-meta-pills">
+              <span class="meta-pill">行程五狀態</span>
+              <span class="meta-pill">SJF飢餓</span>
+              <span class="meta-pill">工作管理員</span>
+              <span class="meta-pill">AI/ML/DL</span>
+              <span class="meta-pill">23 題庫</span>
+            </div>
+          </div>
+          <div class="chapter-card-footer">
+            <button class="btn btn-secondary btn-sm" onclick="goToChapterNotes('ch5')">速讀筆記 ➔</button>
+            <button class="btn btn-primary btn-sm" onclick="filterQuizChapter(5)">單元刷題</button>
+          </div>
+        </div>
+
+        <!-- Ch 6 -->
+        <div class="chapter-card">
+          <div class="chapter-card-top">
+            <span class="chapter-tag tag-amber">第 6 章 · 辦公多媒體</span>
+            <h3 class="chapter-card-title">辦公室軟體與影像∕影音軟體</h3>
+            <p class="chapter-card-desc">
+              辦公室套件跨品牌全能對照 (Word/Writer, Excel/Calc, PowerPoint/Impress)、點陣圖 (Bitmap) vs 向量圖 (Vector)、RGB vs CMYK 色彩模式、多媒體剪輯與 3D 建模工具。
+            </p>
+            <div class="chapter-meta-pills">
+              <span class="meta-pill">辦公室對照</span>
+              <span class="meta-pill">點陣 vs 向量</span>
+              <span class="meta-pill">RGB vs CMYK</span>
+              <span class="meta-pill">Audacity</span>
+              <span class="meta-pill">10 題庫</span>
+            </div>
+          </div>
+          <div class="chapter-card-footer">
+            <button class="btn btn-secondary btn-sm" onclick="goToChapterNotes('ch6')">速讀筆記 ➔</button>
+            <button class="btn btn-primary btn-sm" onclick="filterQuizChapter(6)">單元刷題</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Learning Modes -->
+      <div class="section-heading">
+        <h2 class="section-title">⚡ 快速學習專題專區</h2>
+      </div>
+
+      <div class="quick-mode-grid">
+        <div class="mode-tile" onclick="openTopicMode('comparison')">
+          <div class="mode-icon">⚖️</div>
+          <div>
+            <div class="mode-title">高頻考點對比矩陣</div>
+            <div class="mode-desc">SRAM vs DRAM、HDD vs SSD、IaaS vs PaaS vs SaaS、點陣圖 vs 向量圖一秒看懂。</div>
+          </div>
+        </div>
+
+        <div class="mode-tile" onclick="openTopicMode('advanced')">
+          <div class="mode-icon">⭐</div>
+          <div>
+            <div class="mode-title">進階必考題特訓 (*星號題)</div>
+            <div class="mode-desc">針對全卷標註星號的進階觀念題進行深度刷題與解題思維剖析。</div>
+          </div>
+        </div>
+
+        <div class="mode-tile" onclick="openTopicMode('scenarios')">
+          <div class="mode-icon">💡</div>
+          <div>
+            <div class="mode-title">生活情境素養專案</div>
+            <div class="mode-desc">整合高鐵購票、校刊採購、iPhone手機規格、雲端相簿備份等生活應用題。</div>
+          </div>
+        </div>
+
+        <div class="mode-tile" onclick="switchTab('labs')">
+          <div class="mode-icon">🧪</div>
+          <div>
+            <div class="mode-title">6 大視覺化動態實驗室</div>
+            <div class="mode-desc">點擊動態看懂五大單元資料流、CPU機器週期、行程狀態機、記憶體延遲。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: STUDY NOTES (HIGH-YIELD)
+         ========================================== -->
+    <section id="tab-notes" class="tab-content">
+      <div class="notes-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="notes-sidebar">
+          <div class="sidebar-heading">章節目錄快速切換</div>
+          <ul class="notes-nav-list">
+            <li><a class="notes-nav-item active" onclick="switchNotesChapter('ch3')">💻 第 3 章：硬體架構</a></li>
+            <li><a class="notes-nav-item" onclick="switchNotesChapter('ch4')">🌐 第 4 章：軟體與網路</a></li>
+            <li><a class="notes-nav-item" onclick="switchNotesChapter('ch5')">⚙️ 第 5 章：運作與 AI</a></li>
+            <li><a class="notes-nav-item" onclick="switchNotesChapter('ch6')">🎨 第 6 章：辦公多媒體</a></li>
+          </ul>
+
+          <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+            <button class="btn btn-primary btn-sm" style="width: 100%; justify-content: center;" onclick="practiceCurrentChapterQuiz()">
+              📝 測驗本科目題庫
+            </button>
+          </div>
+        </aside>
+
+        <!-- Dynamic Notes Content -->
+        <div class="notes-content-container" id="notes-content-area">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: INTERACTIVE LABS
+         ========================================== -->
+    <section id="tab-labs" class="tab-content">
+      <div class="labs-nav">
+        <button class="lab-tab-btn active" onclick="switchLab(1)">1. 電腦五大單元資料流</button>
+        <button class="lab-tab-btn" onclick="switchLab(2)">2. CPU 機器週期四步驟</button>
+        <button class="lab-tab-btn" onclick="switchLab(3)">3. 記憶體階層存取速度天秤</button>
+        <button class="lab-tab-btn" onclick="switchLab(4)">4. 作業系統行程五狀態機</button>
+        <button class="lab-tab-btn" onclick="switchLab(5)">5. 雲端責任劃分 (Pizza)</button>
+        <button class="lab-tab-btn" onclick="switchLab(6)">6. 點陣圖 vs 向量圖放大鏡</button>
+      </div>
+
+      <!-- Lab 1 -->
+      <div class="lab-panel active" id="lab-panel-1">
+        <div class="lab-intro">
+          <h2 class="lab-title">🖥️ 電腦五大單元與匯流排動態資料流模擬</h2>
+          <p class="lab-desc">點擊各單元或操作按鈕，觀察控制訊號 (Control Bus)、位址 (Address Bus) 與資料 (Data Bus) 的傳輸動畫！</p>
+        </div>
+
+        <div class="sim-stage">
+          <div class="von-neumann-grid">
+            <!-- Input Unit -->
+            <div class="unit-box" id="unit-iu" onclick="highlightUnit('iu')">
+              <div style="font-size: 28px;">⌨️</div>
+              <div class="unit-box-title">輸入單元 (IU)</div>
+              <div class="unit-box-sub">鍵盤、滑鼠、掃描器</div>
+            </div>
+
+            <!-- CPU Boundary -->
+            <div class="cpu-boundary">
+              <div class="cpu-label">中央處理單元 (CPU)</div>
+              <div class="unit-box" id="unit-cu" onclick="highlightUnit('cu')">
+                <div style="font-size: 24px;">🧠</div>
+                <div class="unit-box-title">控制單元 (CU)</div>
+                <div class="unit-box-sub">神經中樞 / 指揮協調</div>
+              </div>
+              <div class="unit-box" id="unit-alu" onclick="highlightUnit('alu')">
+                <div style="font-size: 24px;">🔢</div>
+                <div class="unit-box-title">算術邏輯單元 (ALU)</div>
+                <div class="unit-box-sub">四則運算 / 邏輯比對</div>
+              </div>
+            </div>
+
+            <!-- Output Unit -->
+            <div class="unit-box" id="unit-ou" onclick="highlightUnit('ou')">
+              <div style="font-size: 28px;">🖨️</div>
+              <div class="unit-box-title">輸出單元 (OU)</div>
+              <div class="unit-box-sub">螢幕、印表機、喇叭</div>
+            </div>
+
+            <!-- Memory Unit (Bottom Row) -->
+            <div style="grid-column: 2; width: 100%;">
+              <div class="unit-box" style="max-width: 100%;" id="unit-mu" onclick="highlightUnit('mu')">
+                <div style="font-size: 28px;">💾</div>
+                <div class="unit-box-title">記憶單元 (MU)</div>
+                <div class="unit-box-sub">主記憶體 RAM / 快取 Cache / 暫存器</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bus-flow-monitor" id="lab1-monitor">
+            [系統就緒] 點擊下方情境按鈕，觀看單元間如何協同運作：
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="runSimScenario('add')">▶️ 執行加法運算 (3 + 5 = 8)</button>
+            <button class="btn btn-secondary btn-sm" onclick="runSimScenario('print')">▶️ 列印檔案輸出資料</button>
+            <button class="btn btn-secondary btn-sm" onclick="runSimScenario('input')">▶️ 鍵盤輸入文字存入記憶體</button>
+            <button class="btn btn-secondary btn-sm" onclick="resetUnitHighlights()">🔄 重置狀態</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 2 -->
+      <div class="lab-panel" id="lab-panel-2">
+        <div class="lab-intro">
+          <h2 class="lab-title">⚙️ CPU 機器週期四步驟 (Machine Cycle Simulator)</h2>
+          <p class="lab-desc">逐步觀察 CPU 如何在「指令週期 (I-Time)」與「執行週期 (E-Time)」間完成指令！</p>
+        </div>
+
+        <div class="sim-stage">
+          <div class="cycle-stepper">
+            <div class="cycle-step active" id="cstep-1">
+              <div class="cycle-step-circle">1</div>
+              <div class="cycle-step-label">1. 擷取 (Fetch)<br><small>I-Time</small></div>
+            </div>
+            <div class="cycle-step" id="cstep-2">
+              <div class="cycle-step-circle">2</div>
+              <div class="cycle-step-label">2. 解碼 (Decode)<br><small>I-Time</small></div>
+            </div>
+            <div class="cycle-step" id="cstep-3">
+              <div class="cycle-step-circle">3</div>
+              <div class="cycle-step-label">3. 執行 (Execute)<br><small>E-Time</small></div>
+            </div>
+            <div class="cycle-step" id="cstep-4">
+              <div class="cycle-step-circle">4</div>
+              <div class="cycle-step-label">4. 儲存 (Store)<br><small>E-Time</small></div>
+            </div>
+          </div>
+
+          <div class="info-box" id="cycle-details-box" style="margin-bottom: 16px;">
+            <strong id="cycle-step-title" style="color: var(--accent-cyan); font-size: 1.05rem;">步驟 1：擷取 (Fetch)</strong>
+            <p id="cycle-step-desc" style="margin-top: 6px; color: var(--text-secondary);">
+              由控制單元 (CU) 根據<strong>程式計數器 (PC)</strong>所指示的記憶體位址，將下一個要執行的指令從主記憶體中讀出，暫存到 CPU 內部的<strong>指令暫存器 (IR)</strong>中，並將 PC 指向下一個指令位址。
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-primary btn-sm" onclick="nextCycleStep()">下一步 (Step) ➔</button>
+            <button class="btn btn-secondary btn-sm" id="btn-cycle-auto" onclick="toggleAutoCycle()">自動輪播播放</button>
+            <button class="btn btn-secondary btn-sm" onclick="resetCycleStep()">回到步驟 1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 3 -->
+      <div class="lab-panel" id="lab-panel-3">
+        <div class="lab-intro">
+          <h2 class="lab-title">⚡ 記憶體階層存取速度天秤 (Memory Hierarchy)</h2>
+          <p class="lab-desc">點選不同層級儲存設備，比較奈秒 (ns) 到毫秒 (ms) 的驚人速度差距與容量特點！</p>
+        </div>
+
+        <div class="sim-stage">
+          <div class="memory-scale-container" id="mem-scale-list">
+            <!-- Dynamically populated by app.js -->
+          </div>
+
+          <div class="info-box success-border" id="mem-selected-info" style="margin-top: 18px;">
+            <strong style="color: #34d399;">點選上方任一儲存裝置以查看詳細特性與考點說明</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 4 -->
+      <div class="lab-panel" id="lab-panel-4">
+        <div class="lab-intro">
+          <h2 class="lab-title">🔄 作業系統行程五狀態轉移模型 (Process State Machine)</h2>
+          <p class="lab-desc">點擊不同操作按鈕，觸發行程在「建立、就緒、執行、等待、結束」之間的動態轉移！</p>
+        </div>
+
+        <div class="sim-stage">
+          <div class="process-graph-container">
+            <div class="state-node" id="pnode-new">
+              <div>🌱 建立 (New)</div>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">分配資源</small>
+            </div>
+            ➔
+            <div class="state-node" id="pnode-ready">
+              <div>⏳ 就緒 (Ready)</div>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">佇列等待CPU</small>
+            </div>
+            ➔
+            <div class="state-node active" id="pnode-running">
+              <div>🏃 執行 (Running)</div>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">正在被CPU執行</small>
+            </div>
+            ➔
+            <div class="state-node" id="pnode-terminated">
+              <div>🏁 結束 (Terminated)</div>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">釋放資源</small>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin: 10px 0;">
+            <div class="state-node" id="pnode-waiting" style="display: inline-block;">
+              <div>🛑 等待 / 阻塞 (Waiting)</div>
+              <small style="color: var(--text-muted); font-size: 0.75rem;">等待 I/O 或事件完成</small>
+            </div>
+          </div>
+
+          <div class="bus-flow-monitor" id="process-log">
+            [當前狀態] 行程處於【執行 (Running)】狀態，CPU 正在執行指令。
+          </div>
+
+          <div class="state-action-bar">
+            <button class="btn btn-secondary btn-sm" onclick="triggerProcessEvent('timeout')">⏱️ 時間片到期 (換下一人)</button>
+            <button class="btn btn-secondary btn-sm" onclick="triggerProcessEvent('io_wait')">⌨️ 請求 I/O (轉入等待)</button>
+            <button class="btn btn-secondary btn-sm" onclick="triggerProcessEvent('io_done')">✅ I/O 完成 (返回就緒)</button>
+            <button class="btn btn-secondary btn-sm" onclick="triggerProcessEvent('dispatch')">🚀 CPU 排程指派 (開始執行)</button>
+            <button class="btn btn-secondary btn-sm" onclick="triggerProcessEvent('finish')">🏁 程式正常執行完畢</button>
+            <button class="btn btn-secondary btn-sm" onclick="triggerProcessEvent('new')">🌱 建立新行程</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 5 -->
+      <div class="lab-panel" id="lab-panel-5">
+        <div class="lab-intro">
+          <h2 class="lab-title">🍕 雲端服務責任劃分模擬器 (Pizza as a Service)</h2>
+          <p class="lab-desc">秒懂傳統自建機房、IaaS (基礎架構)、PaaS (平台)、SaaS (軟體) 的管理責任分工！</p>
+        </div>
+
+        <div class="sim-stage">
+          <div class="cloud-models-grid">
+            <!-- On Premises -->
+            <div class="cloud-column">
+              <div class="cloud-col-header">🏢 自建機房<br><small style="color: var(--text-muted);">在家自製披薩</small></div>
+              <div class="cloud-layer layer-user">應用程式 (Applications)</div>
+              <div class="cloud-layer layer-user">資料 (Data)</div>
+              <div class="cloud-layer layer-user">執行環境 (Runtime)</div>
+              <div class="cloud-layer layer-user">中介軟體 (Middleware)</div>
+              <div class="cloud-layer layer-user">作業系統 (OS)</div>
+              <div class="cloud-layer layer-user">虛擬化 (Virtualization)</div>
+              <div class="cloud-layer layer-user">伺服器主機 (Servers)</div>
+              <div class="cloud-layer layer-user">儲存設備 (Storage)</div>
+              <div class="cloud-layer layer-user">網路硬體 (Networking)</div>
+              <div style="text-align: center; font-size: 0.72rem; color: #fca5a5; margin-top: 8px;">全部自己管！</div>
+            </div>
+
+            <!-- IaaS -->
+            <div class="cloud-column">
+              <div class="cloud-col-header" style="color: var(--accent-cyan);">☁️ IaaS<br><small>買冷凍披薩回家烤</small></div>
+              <div class="cloud-layer layer-user">應用程式 (Applications)</div>
+              <div class="cloud-layer layer-user">資料 (Data)</div>
+              <div class="cloud-layer layer-user">執行環境 (Runtime)</div>
+              <div class="cloud-layer layer-user">中介軟體 (Middleware)</div>
+              <div class="cloud-layer layer-user">作業系統 (OS)</div>
+              <div class="cloud-layer layer-vendor">虛擬化 (Virtualization)</div>
+              <div class="cloud-layer layer-vendor">伺服器主機 (Servers)</div>
+              <div class="cloud-layer layer-vendor">儲存設備 (Storage)</div>
+              <div class="cloud-layer layer-vendor">網路硬體 (Networking)</div>
+              <div style="text-align: center; font-size: 0.72rem; color: #67e8f9; margin-top: 8px;">AWS EC2 / GCP</div>
+            </div>
+
+            <!-- PaaS -->
+            <div class="cloud-column">
+              <div class="cloud-col-header" style="color: var(--accent-indigo);">🚀 PaaS<br><small>外送熱披薩到府</small></div>
+              <div class="cloud-layer layer-user">應用程式 (Applications)</div>
+              <div class="cloud-layer layer-user">資料 (Data)</div>
+              <div class="cloud-layer layer-vendor">執行環境 (Runtime)</div>
+              <div class="cloud-layer layer-vendor">中介軟體 (Middleware)</div>
+              <div class="cloud-layer layer-vendor">作業系統 (OS)</div>
+              <div class="cloud-layer layer-vendor">虛擬化 (Virtualization)</div>
+              <div class="cloud-layer layer-vendor">伺服器主機 (Servers)</div>
+              <div class="cloud-layer layer-vendor">儲存設備 (Storage)</div>
+              <div class="cloud-layer layer-vendor">網路硬體 (Networking)</div>
+              <div style="text-align: center; font-size: 0.72rem; color: #a5b4fc; margin-top: 8px;">App Engine / Firebase</div>
+            </div>
+
+            <!-- SaaS -->
+            <div class="cloud-column">
+              <div class="cloud-col-header" style="color: var(--accent-emerald);">🎯 SaaS<br><small>直接在披薩店吃</small></div>
+              <div class="cloud-layer layer-vendor">應用程式 (Applications)</div>
+              <div class="cloud-layer layer-vendor">資料 (Data)</div>
+              <div class="cloud-layer layer-vendor">執行環境 (Runtime)</div>
+              <div class="cloud-layer layer-vendor">中介軟體 (Middleware)</div>
+              <div class="cloud-layer layer-vendor">作業系統 (OS)</div>
+              <div class="cloud-layer layer-vendor">虛擬化 (Virtualization)</div>
+              <div class="cloud-layer layer-vendor">伺服器主機 (Servers)</div>
+              <div class="cloud-layer layer-vendor">儲存設備 (Storage)</div>
+              <div class="cloud-layer layer-vendor">網路硬體 (Networking)</div>
+              <div style="text-align: center; font-size: 0.72rem; color: #6ee7b7; margin-top: 8px;">Google Docs / LINE</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px; display: flex; justify-content: center; gap: 24px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
+              <span style="display: inline-block; width: 14px; height: 14px; background: rgba(244, 63, 94, 0.4); border: 1px solid #f43f5e; border-radius: 3px;"></span>
+              <strong>紅底：使用者自己負責管理 (You Manage)</strong>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem;">
+              <span style="display: inline-block; width: 14px; height: 14px; background: rgba(6, 182, 212, 0.4); border: 1px solid #06b6d4; border-radius: 3px;"></span>
+              <strong>藍底：雲端供應商託管包辦 (Vendor Manages)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab 6 -->
+      <div class="lab-panel" id="lab-panel-6">
+        <div class="lab-intro">
+          <h2 class="lab-title">🔍 點陣圖 (Bitmap) vs 向量圖 (Vector) 即時放大鏡</h2>
+          <p class="lab-desc">滑動下方放大倍率滑桿，震撼直觀感受像素鋸齒馬賽克與數學幾何無限清晰的差異！</p>
+        </div>
+
+        <div class="sim-stage">
+          <div style="margin-bottom: 16px; display: flex; align-items: center; gap: 16px; justify-content: center;">
+            <label style="font-weight: 700;">放大倍率：<span id="zoom-val-label" style="color: var(--accent-cyan);">1.0x</span></label>
+            <input type="range" id="zoom-slider" min="1" max="8" step="0.5" value="1" style="width: 260px;" oninput="updateZoomDemo(this.value)">
+          </div>
+
+          <div class="zoom-demo-wrapper">
+            <!-- Bitmap -->
+            <div class="zoom-view-box">
+              <h4 style="color: #fb7185; margin-bottom: 8px;">點陣圖 (Bitmap / Raster)</h4>
+              <div class="zoom-canvas-container">
+                <canvas id="bitmap-canvas" width="200" height="200"></canvas>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text-secondary);">
+                由像素網格構成。放大後每個像素點被硬性拉大，出現明顯<strong>馬賽克鋸齒與模糊</strong>。<br>
+                代表軟體：Photoshop、GIMP。格式：JPG、PNG。
+              </p>
+            </div>
+
+            <!-- Vector -->
+            <div class="zoom-view-box">
+              <h4 style="color: #34d399; margin-bottom: 8px;">向量圖 (Vector Graphic)</h4>
+              <div class="zoom-canvas-container">
+                <svg id="vector-svg" width="200" height="200" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#34d399" stroke-width="4" />
+                  <path d="M30 50 L45 65 L70 35" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text-secondary);">
+                由數學方程式定義。放大時重新計算座標曲線，<strong>始終保持極致平滑銳利</strong>。<br>
+                代表軟體：Illustrator、CorelDRAW。格式：SVG、AI。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 4: SMART FLASHCARDS
+         ========================================== -->
+    <section id="tab-flashcards" class="tab-content">
+      <div class="flashcards-container">
+        <!-- Filter Bar -->
+        <div class="card-filter-bar">
+          <div class="pills-group" id="fc-filter-pills">
+            <button class="pill-btn active" onclick="filterFlashcards('all')">全部卡片 (50)</button>
+            <button class="pill-btn" onclick="filterFlashcards(3)">第 3 章</button>
+            <button class="pill-btn" onclick="filterFlashcards(4)">第 4 章</button>
+            <button class="pill-btn" onclick="filterFlashcards(5)">第 5 章</button>
+            <button class="pill-btn" onclick="filterFlashcards(6)">第 6 章</button>
+            <button class="pill-btn" onclick="filterFlashcards('unmastered')">❌ 還生疏</button>
+            <button class="pill-btn" onclick="filterFlashcards('mastered')">✅ 已掌握</button>
+          </div>
+
+          <div style="font-size: 0.85rem; color: var(--text-secondary);">
+            卡片進度：<strong id="fc-progress-num">1 / 50</strong>
+          </div>
+        </div>
+
+        <!-- 3D Card Scene -->
+        <div class="card-scene" onclick="flipFlashcard()">
+          <div class="flashcard" id="active-flashcard">
+            <!-- Front -->
+            <div class="card-face card-front">
+              <div class="card-meta-row">
+                <span class="card-ch-badge" id="fc-front-ch">第 3 章 · 硬體架構</span>
+                <span class="card-instruction">👆 點擊卡片翻面看解析</span>
+              </div>
+              <div class="card-body-text" id="fc-front-q">
+                SRAM 與 DRAM 的三大核心差別是什麼？各自的實際應用為何？
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.75rem; color: var(--text-muted);" id="fc-front-tag">#RAM分類</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">[空白鍵可快速翻面]</span>
+              </div>
+            </div>
+
+            <!-- Back -->
+            <div class="card-face card-back">
+              <div class="card-meta-row">
+                <span class="card-ch-badge" style="background: rgba(99, 102, 241, 0.2); color: #a5b4fc;" id="fc-back-ch">
+                  核心觀念詳解
+                </span>
+                <span class="card-instruction">👆 再次點擊翻回正面</span>
+              </div>
+              <div class="card-answer-text" id="fc-back-a">
+                答案載入中...
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-align: right;">
+                熟練後點擊下方綠色按鈕標記「已掌握」
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Controls -->
+        <div class="card-controls">
+          <button class="btn btn-secondary" onclick="markFlashcardStatus(false)" title="加入待加強名單">
+            ❌ 還生疏
+          </button>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-secondary btn-sm" onclick="prevFlashcard()">⬅ 上一張</button>
+            <button class="btn btn-secondary btn-sm" onclick="shuffleFlashcards()" title="隨機洗牌">🔀 洗牌</button>
+            <button class="btn btn-secondary btn-sm" onclick="nextFlashcard()">下一張 ➔</button>
+          </div>
+          <button class="btn btn-primary" onclick="markFlashcardStatus(true)" title="標記為已掌握">
+            ✅ 已掌握
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 5: EXAM & QUIZ SIMULATOR
+         ========================================== -->
+    <section id="tab-quiz" class="tab-content">
+      <!-- Exam Mode Sticky Bar (shown during exam) -->
+      <div class="exam-sticky-bar" id="exam-timer-bar" style="display: none;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <span style="font-weight: 800; font-size: 1.1rem; color: var(--accent-amber);">⏱️ 剩餘時間：<span id="exam-countdown">30:00</span></span>
+          <span style="font-size: 0.85rem; color: var(--text-secondary);">已完成 <span id="exam-done-count">0</span> / <span id="exam-total-count">25</span> 題</span>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-primary btn-sm" onclick="submitExam()">📤 立即交卷評分</button>
+          <button class="btn btn-secondary btn-sm" onclick="exitExamMode()">放棄測驗</button>
+        </div>
+      </div>
+
+      <!-- Quiz Filter Box -->
+      <div class="quiz-filter-box" id="quiz-filter-container">
+        <div class="quiz-filter-group">
+          <label style="font-weight: 700; font-size: 0.88rem;">章節範圍：</label>
+          <select class="quiz-mode-select" id="quiz-chapter-select" onchange="applyQuizFilters()">
+            <option value="all">全部章節 (103 題)</option>
+            <option value="3">第 3 章 系統硬體架構 (35 題)</option>
+            <option value="4">第 4 章 軟體與網路 (35 題)</option>
+            <option value="5">第 5 章 平台運作與AI (23 題)</option>
+            <option value="6">第 6 章 辦公與多媒體 (10 題)</option>
+          </select>
+
+          <label style="font-weight: 700; font-size: 0.88rem; margin-left: 10px;">題目來源：</label>
+          <select class="quiz-mode-select" id="quiz-source-select" onchange="applyQuizFilters()">
+            <option value="all">全部來源</option>
+            <option value="quiz">隨堂測驗卷 (63 題)</option>
+            <option value="exercise">習作本題目 (40 題)</option>
+          </select>
+
+          <label style="font-weight: 700; font-size: 0.88rem; margin-left: 10px;">篩選：</label>
+          <select class="quiz-mode-select" id="quiz-type-select" onchange="applyQuizFilters()">
+            <option value="all">所有題型</option>
+            <option value="advanced">⭐ 進階必考題 (*星號)</option>
+            <option value="scenario">💡 生活情境素養題</option>
+            <option value="unanswered">未作答題目</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-primary btn-sm" onclick="startTimedExam(25)">🎯 啟動 25 題計時模擬考</button>
+          <button class="btn btn-secondary btn-sm" onclick="resetAllQuizAnswers()">🔄 重設全部答案</button>
+        </div>
+      </div>
+
+      <!-- Questions List Area -->
+      <div id="quiz-questions-list">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 6: MISTAKE NOTEBOOK
+         ========================================== -->
+    <section id="tab-mistakes" class="tab-content">
+      <div class="section-heading">
+        <div>
+          <h2 class="section-title">📕 個人弱點錯題本</h2>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+            在測驗中答錯的題目或手動收藏的重點題目會自動聚集於此。重新作答正確後即可從錯題本消除！
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary btn-sm" onclick="clearMistakes()">🗑️ 清空錯題本</button>
+        </div>
+      </div>
+
+      <div id="mistakes-questions-list">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       OMNI-SEARCH MODAL
+       ========================================== -->
+  <div class="modal-backdrop" id="search-modal" onclick="closeSearchModalOnBackdrop(event)">
+    <div class="search-modal">
+      <div class="search-input-wrapper">
+        <span style="font-size: 20px;">🔍</span>
+        <input type="text" class="search-input" id="search-input" placeholder="搜尋數概術語 (例如：DRAM、ALU、SaaS、排程、點陣圖)..." oninput="handleSearch(this.value)">
+        <button class="action-icon-btn" onclick="closeSearchModal()" style="width: 28px; height: 28px; font-size: 14px;">✕</button>
+      </div>
+      <ul class="search-results-list" id="search-results-list">
+        <!-- Dynamically rendered -->
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       FULLSCREEN PROMO VIDEO MODAL
+       ========================================== -->
+  <div class="video-modal-backdrop" id="video-modal" onclick="closeVideoModalOnBackdrop(event)">
+    <div class="video-modal-topbar">
+      <div class="video-modal-title">🎬 數概極速通關 30 秒介紹影片</div>
+      <div class="video-modal-actions">
+        <button type="button" class="video-modal-action-btn" onclick="toggleVideoFullscreen()" title="切換瀏覽器全螢幕">⛶ 全螢幕</button>
+        <button type="button" class="video-modal-close-btn" onclick="closeVideoModal()" title="關閉影片 (Esc)">✕ 關閉</button>
+      </div>
+    </div>
+    <div class="video-modal-stage">
+      <video
+        id="promo-video"
+        class="video-modal-player"
+        src="數概極速通關_30秒宣傳影片.mp4"
+        controls
+        playsinline
+        preload="metadata"
+      >
+        您的瀏覽器不支援 HTML5 影片播放。
+      </video>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
